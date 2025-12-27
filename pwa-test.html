@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PWA Test - Money Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-item {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .pass { border-color: #10b981; background: #f0fdf4; }
+        .fail { border-color: #ef4444; background: #fef2f2; }
+        .warning { border-color: #f59e0b; background: #fffbeb; }
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #4338ca; }
+        .status { font-weight: bold; }
+        .details { font-size: 14px; color: #666; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <h1>PWA Functionality Test</h1>
+    <p>This page tests if your Money Tracker PWA is working correctly.</p>
+    
+    <div id="tests"></div>
+    
+    <div class="test-item">
+        <h3>Manual Tests</h3>
+        <button onclick="testInstallPrompt()">Test Install Prompt</button>
+        <button onclick="testOffline()">Test Offline Mode</button>
+        <button onclick="testNotifications()">Test Notifications</button>
+        <button onclick="window.open('index.html')">Open Main App</button>
+    </div>
+
+    <script>
+        const testsContainer = document.getElementById('tests');
+        
+        function addTest(name, status, details = '') {
+            const div = document.createElement('div');
+            div.className = `test-item ${status}`;
+            div.innerHTML = `
+                <h3>${name}</h3>
+                <div class="status">${status.toUpperCase()}</div>
+                ${details ? `<div class="details">${details}</div>` : ''}
+            `;
+            testsContainer.appendChild(div);
+        }
+        
+        // Test Service Worker
+        function testServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistrations().then(registrations => {
+                    if (registrations.length > 0) {
+                        addTest('Service Worker', 'pass', `Found ${registrations.length} registration(s)`);
+                    } else {
+                        addTest('Service Worker', 'warning', 'No registrations found. Try opening the main app first.');
+                    }
+                });
+            } else {
+                addTest('Service Worker', 'fail', 'Service Workers not supported in this browser');
+            }
+        }
+        
+        // Test Manifest
+        function testManifest() {
+            fetch('./manifest.json')
+                .then(response => response.json())
+                .then(manifest => {
+                    addTest('Web App Manifest', 'pass', `Found manifest: ${manifest.name}`);
+                })
+                .catch(error => {
+                    addTest('Web App Manifest', 'fail', 'manifest.json not found or invalid');
+                });
+        }
+        
+        // Test HTTPS
+        function testHTTPS() {
+            if (location.protocol === 'https:' || location.hostname === 'localhost') {
+                addTest('HTTPS/Localhost', 'pass', `Running on ${location.protocol}`);
+            } else {
+                addTest('HTTPS/Localhost', 'fail', 'PWAs require HTTPS or localhost');
+            }
+        }
+        
+        // Test Icons
+        function testIcons() {
+            const iconTests = [
+                './icon-192x192.png',
+                './icon-512x512.png',
+                './icon-192x192.svg',
+                './icon-512x512.svg'
+            ];
+            
+            let foundIcons = 0;
+            iconTests.forEach(iconUrl => {
+                const img = new Image();
+                img.onload = () => {
+                    foundIcons++;
+                    if (foundIcons === 1) {
+                        addTest('PWA Icons', 'pass', `Found ${foundIcons} icon(s)`);
+                    }
+                };
+                img.onerror = () => {
+                    // Icon not found, but don't fail immediately
+                };
+                img.src = iconUrl;
+            });
+            
+            setTimeout(() => {
+                if (foundIcons === 0) {
+                    addTest('PWA Icons', 'warning', 'No icons found. Create icon-192x192.png and icon-512x512.png');
+                }
+            }, 2000);
+        }
+        
+        // Test Install Prompt
+        function testInstallPrompt() {
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                alert('App is already installed!');
+            } else {
+                alert('Install prompt test: Check browser address bar for install button, or use browser menu "Install app"');
+            }
+        }
+        
+        // Test Offline
+        function testOffline() {
+            if ('serviceWorker' in navigator) {
+                alert('To test offline: 1) Open main app 2) Disconnect internet 3) Refresh page - it should still work');
+            } else {
+                alert('Offline functionality requires Service Worker support');
+            }
+        }
+        
+        // Test Notifications
+        function testNotifications() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        new Notification('PWA Test', {
+                            body: 'Notifications are working!',
+                            icon: './icon-192x192.png'
+                        });
+                    } else {
+                        alert('Notification permission denied');
+                    }
+                });
+            } else {
+                alert('Notifications not supported in this browser');
+            }
+        }
+        
+        // Run tests on load
+        window.addEventListener('load', () => {
+            testHTTPS();
+            testManifest();
+            testServiceWorker();
+            testIcons();
+            
+            // Test display mode
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                addTest('Display Mode', 'pass', 'Running in standalone mode (installed)');
+            } else {
+                addTest('Display Mode', 'warning', 'Running in browser mode (not installed)');
+            }
+            
+            // Test localStorage
+            try {
+                localStorage.setItem('pwa-test', 'working');
+                localStorage.removeItem('pwa-test');
+                addTest('Local Storage', 'pass', 'localStorage is available');
+            } catch (e) {
+                addTest('Local Storage', 'fail', 'localStorage not available');
+            }
+        });
+    </script>
+</body>
+</html>

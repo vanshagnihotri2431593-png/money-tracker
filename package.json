@@ -1,0 +1,39 @@
+{
+  "name": "multi-currency-money-tracker",
+  "version": "1.0.0",
+  "description": "A modern, responsive Progressive Web App for tracking expenses and income across multiple currencies",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "python -m http.server 8000",
+    "validate": "echo 'No build process - vanilla JavaScript project'",
+    "deploy": "echo 'Deploy using GitHub Pages or your preferred hosting service'"
+  },
+  "keywords": [
+    "pwa",
+    "money-tracker",
+    "expense-tracker",
+    "budget",
+    "finance",
+    "multi-currency",
+    "javascript",
+    "vanilla-js",
+    "responsive",
+    "offline-first"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/money-tracker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/money-tracker/issues"
+  },
+  "homepage": "https://yourusername.github.io/money-tracker",
+  "devDependencies": {},
+  "dependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

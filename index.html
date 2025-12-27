@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
+    <title>Multi-Currency Money Tracker</title>
+    <meta name="description" content="Track your expenses in multiple currencies and manage your budget">
+    <meta name="keywords" content="money tracker, expense tracker, budget, finance, multi-currency, PWA">
+    <meta name="author" content="Money Tracker Team">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Money Tracker">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Money Tracker">
+    
+    <!-- Manifest and Icons -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512x512.png">
+    <link rel="apple-touch-icon" href="./icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192x192.png">
+    <link rel="shortcut icon" href="./icon-192x192.png">
+    
+    <!-- Fallback SVG Icons -->
+    <link rel="icon" type="image/svg+xml" href="./icon-192x192.svg">
+    
+    <!-- External Resources -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Multi-Currency Money Tracker">
+    <meta property="og:description" content="Track your expenses in multiple currencies and manage your budget">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./icon-512x512.png">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Multi-Currency Money Tracker">
+    <meta name="twitter:description" content="Track your expenses in multiple currencies and manage your budget">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --light-bg: #f8fafc;
+            --light-card: #ffffff;
+            --light-text: #1e293b;
+            --light-border: #e2e8f0;
+            --dark-bg: #0f172a;
+            --dark-card: #1e293b;
+            --dark-text: #f1f5f9;
+            --dark-border: #334155;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s ease;
+            --header-height: 70px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            line-height: 1.6;
+            transition: var(--transition);
+            min-height: 100vh;
+            padding-top: var(--header-height);
+            padding-bottom: 80px;
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        /* Header Styles */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: var(--light-card);
+            border-bottom: 1px solid var(--light-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .dark-mode header {
+            background: var(--dark-card);
+            border-bottom-color: var(--dark-border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: var(--primary-color);
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .hamburger:hover {
+            background: var(--light-bg);
+        }
+
+        .dark-mode .hamburger:hover {
+            background: var(--dark-bg);
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: var(--light-text);
+            margin: 3px 0;
+            transition: var(--transition);
+            border-radius: 2px;
+        }
+
+        .dark-mode .hamburger span {
+            background: var(--dark-text);
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        /* Header Controls */
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .currency-selector {
+            background: var(--light-bg);
+            border: 1px solid var(--light-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: var(--light-text);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 10px;
+            min-width: 120px;
+        }
+
+        .currency-selector:hover {
+            border-color: var(--primary-color);
+        }
+
+        .currency-selector:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .dark-mode .currency-selector {
+            background: var(--dark-bg);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        .theme-toggle {
+            background: var(--light-card);
+            border: 1px solid var(--light-border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .dark-mode .theme-toggle {
+            background: var(--dark-card);
+            border-color: var(--dark-border);
+        }
+
+        .theme-toggle i {
+            font-size: 20px;
+            color: var(--light-text);
+        }
+
+        .dark-mode .theme-toggle i {
+            color: var(--dark-text);
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            position: fixed;
+            top: var(--header-height);
+            left: -100%;
+            width: 280px;
+            height: calc(100vh - var(--header-height));
+            background: var(--light-card);
+            border-right: 1px solid var(--light-border);
+            transition: var(--transition);
+            z-index: 99;
+            overflow-y: auto;
+        }
+
+        .dark-mode .mobile-nav {
+            background: var(--dark-card);
+            border-right-color: var(--dark-border);
+        }
+
+        .mobile-nav.active {
+            left: 0;
+        }
+
+        .nav-overlay {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 98;
+        }
+
+        .nav-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--light-border);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .dark-mode .nav-item {
+            border-bottom-color: var(--dark-border);
+        }
+
+        .nav-item:hover {
+            background: var(--light-bg);
+        }
+
+        .dark-mode .nav-item:hover {
+            background: var(--dark-bg);
+        }
+
+        .nav-item i {
+            font-size: 18px;
+            color: var(--primary-color);
+            width: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            color: white;
+        }
+
+        .balance-title {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .currency-symbol {
+            font-size: 28px;
+            opacity: 0.9;
+        }
+
+        .balance-positive {
+            color: var(--success-color);
+        }
+
+        .balance-negative {
+            color: var(--danger-color);
+        }
+
+        .budget-info {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .budget-item {
+            text-align: center;
+        }
+
+        .budget-item h3 {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 5px;
+        }
+
+        .budget-item p {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .input-section {
+            background: var(--light-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .dark-mode .input-section {
+            background: var(--dark-card);
+        }
+
+        .input-section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--light-border);
+            border-radius: 10px;
+            font-size: 16px;
+            background: var(--light-bg);
+            color: var(--light-text);
+            transition: var(--transition);
+        }
+
+        .dark-mode .input-group input, .dark-mode .input-group select {
+            background: var(--dark-bg);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .amount-controls {
+            display: flex;
+            align-items: center;
+            margin-top: 5px;
+            position: relative;
+        }
+
+        .amount-controls input {
+            flex: 1;
+            text-align: center;
+            padding-left: 50px;
+        }
+
+        .currency-prefix {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 600;
+            color: var(--primary-color);
+            z-index: 1;
+        }
+
+        .amount-btn {
+            width: 44px;
+            height: 44px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .amount-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-info {
+            background: var(--info-color);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quick-action {
+            background: var(--light-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .dark-mode .quick-action {
+            background: var(--dark-card);
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .quick-action i {
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .quick-action span {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .transactions-section {
+            background: var(--light-card);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .dark-mode .transactions-section {
+            background: var(--dark-card);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--light-border);
+            background: transparent;
+            color: var(--light-text);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .dark-mode .filter-btn {
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 15px;
+            border-bottom: 1px solid var(--light-border);
+            transition: var(--transition);
+        }
+
+        .dark-mode .transaction-item {
+            border-bottom-color: var(--dark-border);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .transaction-date {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .dark-mode .transaction-date {
+            color: #94a3b8;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .income {
+            color: var(--success-color);
+        }
+
+        .expense {
+            color: var(--danger-color);
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 10px;
+            margin-left: 15px;
+        }
+
+        .action-icon {
+            background: transparent;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .dark-mode .action-icon {
+            color: #94a3b8;
+        }
+
+        .action-icon:hover {
+            color: var(--primary-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+        }
+
+        .dark-mode .empty-state {
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--light-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .dark-mode .stat-card {
+            background: var(--dark-card);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dark-mode .stat-card h3 {
+            color: #94a3b8;
+        }
+
+        .stat-card p {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--light-card);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .dark-mode .modal {
+            background: var(--dark-card);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            color: #64748b;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--danger-color);
+        }
+
+        .tab-container {
+            display: flex;
+            border-bottom: 1px solid var(--light-border);
+            margin-bottom: 25px;
+        }
+
+        .dark-mode .tab-container {
+            border-bottom-color: var(--dark-border);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+
+        .dark-mode .tab {
+            color: #94a3b8;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: var(--light-card);
+            border-radius: var(--radius);
+            padding: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .dark-mode .install-prompt {
+            background: var(--dark-card);
+        }
+
+        .install-prompt.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .install-prompt p {
+            font-weight: 600;
+            margin-right: 15px;
+        }
+
+        .install-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pwa-install-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .install-confirm {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .install-dismiss {
+            background: transparent;
+            color: var(--light-text);
+            border: 1px solid var(--light-border);
+        }
+
+        .dark-mode .install-dismiss {
+            color: var(--dark-text);
+            border-color: var(--dark-border);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 30px;
+        }
+
+        .dark-mode footer {
+            color: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+            
+            .header-controls .currency-selector {
+                display: none;
+            }
+            
+            .input-row {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .balance-amount {
+                font-size: 30px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .budget-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .filter-options {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Loading States */
+        .loading {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 300px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .notification-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .notification-error {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .notification-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .notification-info {
+            background: var(--info-color);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-coins"></i>
+            <h1>Money Tracker</h1>
+        </div>
+        
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        
+        <div class="header-controls">
+            <select class="currency-selector" id="currencySelector">
+                <option value="USD">🇺🇸 USD ($)</option>
+                <option value="EUR">🇪🇺 EUR (€)</option>
+                <option value="GBP">🇬🇧 GBP (£)</option>
+                <option value="JPY">🇯🇵 JPY (¥)</option>
+                <option value="INR" selected>🇮🇳 INR (₹)</option>
+                <option value="CNY">🇨🇳 CNY (¥)</option>
+                <option value="KRW">🇰🇷 KRW (₩)</option>
+                <option value="AUD">🇦🇺 AUD (A$)</option>
+                <option value="CAD">🇨🇦 CAD (C$)</option>
+                <option value="CHF">🇨🇭 CHF (Fr)</option>
+                <option value="SEK">🇸🇪 SEK (kr)</option>
+                <option value="NOK">🇳🇴 NOK (kr)</option>
+                <option value="DKK">🇩🇰 DKK (kr)</option>
+                <option value="RUB">🇷🇺 RUB (₽)</option>
+                <option value="BRL">🇧🇷 BRL (R$)</option>
+                <option value="MXN">🇲���� MXN ($)</option>
+                <option value="ZAR">🇿🇦 ZAR (R)</option>
+                <option value="SGD">🇸🇬 SGD (S$)</option>
+                <option value="HKD">🇭🇰 HKD (HK$)</option>
+                <option value="NZD">🇳🇿 NZD (NZ$)</option>
+            </select>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+        <div class="nav-item" data-action="dashboard">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-action="add-transaction">
+            <i class="fas fa-plus-circle"></i>
+            <span>Add Transaction</span>
+        </div>
+        <div class="nav-item" data-action="transactions">
+            <i class="fas fa-history"></i>
+            <span>Transactions</span>
+        </div>
+        <div class="nav-item" data-action="budget">
+            <i class="fas fa-chart-pie"></i>
+            <span>Budget Settings</span>
+        </div>
+        <div class="nav-item" data-action="analytics">
+            <i class="fas fa-chart-line"></i>
+            <span>Analytics</span>
+        </div>
+        <div class="nav-item" data-action="currency">
+            <i class="fas fa-exchange-alt"></i>
+            <span>Currency Settings</span>
+        </div>
+        <div class="nav-item" data-action="export">
+            <i class="fas fa-download"></i>
+            <span>Export Data</span>
+        </div>
+        <div class="nav-item" data-action="settings">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </div>
+    </nav>
+    
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <div class="container">
+        <div class="balance-card fade-in">
+            <h2 class="balance-title">Available Balance</h2>
+            <div class="balance-amount" id="balanceAmount">
+                <span class="currency-symbol" id="currencySymbol">₹</span>
+                <span id="balanceValue">0.00</span>
+            </div>
+            <div class="budget-info">
+                <div class="budget-item">
+                    <h3>Income</h3>
+                    <p id="totalIncome">₹0.00</p>
+                </div>
+                <div class="budget-item">
+                    <h3>Expenses</h3>
+                    <p id="totalExpenses">₹0.00</p>
+                </div>
+                <div class="budget-item">
+                    <h3>Budget</h3>
+                    <p id="monthlyBudget">₹50,000.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions fade-in">
+            <div class="quick-action" data-action="quick-food">
+                <i class="fas fa-utensils"></i>
+                <span>Food</span>
+            </div>
+            <div class="quick-action" data-action="quick-transport">
+                <i class="fas fa-car"></i>
+                <span>Transport</span>
+            </div>
+            <div class="quick-action" data-action="quick-shopping">
+                <i class="fas fa-shopping-bag"></i>
+                <span>Shopping</span>
+            </div>
+            <div class="quick-action" data-action="quick-income">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Income</span>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <div class="stat-card">
+                <h3><i class="fas fa-calendar-day"></i> Today's Spending</h3>
+                <p id="todaySpending">₹0.00</p>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-chart-line"></i> This Month</h3>
+                <p id="monthSpending">₹0.00</p>
+            </div>
+        </div>
+
+        <div class="input-section fade-in"></div>
+            <h2><i class="fas fa-plus-circle"></i> Add New Transaction</h2>
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="transactionName">Transaction Name</label>
+                    <input type="text" id="transactionName" placeholder="Enter transaction name">
+                </div>
+                <div class="input-group">
+                    <label for="transactionType">Type</label>
+                    <select id="transactionType">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="transactionAmount">Amount</label>
+                    <div class="amount-controls">
+                        <span class="currency-prefix" id="amountCurrencySymbol">₹</span>
+                        <button class="amount-btn" id="decreaseBtn"><i class="fas fa-minus"></i></button>
+                        <input type="number" id="transactionAmount" placeholder="0.00" step="0.01" min="0" value="100.00">
+                        <button class="amount-btn" id="increaseBtn"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="transactionCategory">Category</label>
+                    <select id="transactionCategory">
+                        <option value="food">🍽️ Food & Dining</option>
+                        <option value="shopping">🛍️ Shopping</option>
+                        <option value="transport">🚗 Transportation</option>
+                        <option value="entertainment">🎬 Entertainment</option>
+                        <option value="bills">💡 Bills & Utilities</option>
+                        <option value="health">🏥 Health</option>
+                        <option value="education">📚 Education</option>
+                        <option value="salary">💼 Salary</option>
+                        <option value="freelance">💻 Freelance</option>
+                        <option value="investment">📈 Investment</option>
+                        <option value="other">📝 Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="addTransactionBtn">
+                    <i class="fas fa-save"></i> Save Transaction
+                </button>
+                <button class="btn btn-secondary" id="clearAllBtn">
+                    <i class="fas fa-trash-alt"></i> Clear All
+                </button>
+                <button class="btn btn-warning" id="budgetBtn">
+                    <i class="fas fa-chart-pie"></i> Budget Settings
+                </button>
+                <button class="btn btn-info" id="analyticsBtn">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </button>
+            </div>
+        </div>
+
+        <div class="transactions-section">
+            <div class="section-header">
+                <h2><i class="fas fa-history"></i> Transaction History</h2>
+                <div class="filter-options">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="income">Income</button>
+                    <button class="filter-btn" data-filter="expense">Expense</button>
+                </div>
+            </div>
+            
+            <div class="transaction-list" id="transactionList">
+                <div class="empty-state">
+                    <i class="fas fa-receipt"></i>
+                    <h3>No transactions yet</h3>
+                    <p>Add your first transaction using the form above</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Money Recorder PWA v2.0 (Multi-Currency) &copy; <span id="currentYear"></span> | Track your expenses easily</p>
+        </footer>
+    </div>
+
+    <!-- Install PWA Prompt -->
+    <div class="install-prompt" id="installPrompt">
+        <p>Install Money Recorder for easy access</p>
+        <div class="install-actions">
+            <button class="pwa-install-btn install-dismiss" id="dismissInstall">Not Now</button>
+            <button class="pwa-install-btn install-confirm" id="confirmInstall">Install</button>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div class="modal-overlay" id="budgetModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-pie"></i> Budget Settings</h2>
+                <button class="close-modal" id="closeBudgetModal">&times;</button>
+            </div>
+            <div class="tab-container">
+                <button class="tab active" data-tab="set-budget">Set Budget</button>
+                <button class="tab" data-tab="categories">Categories</button>
+                <button class="tab" data-tab="export">Export Data</button>
+            </div>
+            <div class="tab-content active" id="set-budget">
+                <div class="input-group">
+                    <label for="monthlyBudgetInput">Monthly Budget (₹)</label>
+                    <input type="number" id="monthlyBudgetInput" placeholder="50000" step="1000" min="0">
+                </div>
+                <div class="input-group" style="margin-top: 20px;">
+                    <label for="budgetWarning">Budget Warning Threshold (%)</label>
+                    <input type="range" id="budgetWarning" min="0" max="100" value="80">
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                        <span>0%</span>
+                        <span id="warningValue">80%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top: 25px; width: 100%;" id="saveBudgetBtn">
+                    <i class="fas fa-check"></i> Save Budget Settings
+                </button>
+            </div>
+            <div class="tab-content" id="categories">
+                <p>Customize your spending categories:</p>
+                <div id="categoryList" style="margin-top: 15px;">
+                    <!-- Categories will be added here dynamically -->
+                </div>
+                <div style="display: flex; margin-top: 20px;">
+                    <input type="text" id="newCategory" placeholder="New category name" style="flex: 1; padding: 12px; border: 1px solid var(--light-border); border-radius: 8px 0 0 8px;">
+                    <button class="btn btn-success" id="addCategoryBtn" style="border-radius: 0 8px 8px 0;">Add</button>
+                </div>
+            </div>
+            <div class="tab-content" id="export">
+                <p>Export your transaction data:</p>
+                <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+                    <button class="btn btn-secondary" id="exportJSONBtn">
+                        <i class="fas fa-file-code"></i> Export as JSON
+                    </button>
+                    <button class="btn btn-secondary" id="exportCSVBtn">
+                        <i class="fas fa-file-csv"></i> Export as CSV
+                    </button>
+                    <button class="btn btn-secondary" id="exportPDFBtn">
+                        <i class="fas fa-file-pdf"></i> Export as PDF
+                    </button>
+                    <div style="margin-top: 15px;">
+                        <label for="importData" style="display: block; margin-bottom: 8px;">Import Data</label>
+                        <input type="file" id="importData" accept=".json,.csv" style="width: 100%; padding: 10px; border: 1px solid var(--light-border); border-radius: 8px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="detailTitle">Transaction Details</h2>
+                <button class="close-modal" id="closeDetailModal">&times;</button>
+            </div>
+            <div id="detailContent">
+                <!-- Details will be populated here -->
+            </div>
+            <div class="action-buttons" style="margin-top: 25px;">
+                <button class="btn btn-danger" id="deleteDetailBtn">
+                    <i class="fas fa-trash-alt"></i> Delete
+                </button>
+                <button class="btn btn-secondary" id="closeDetailBtn">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const currencySelector = document.getElementById('currencySelector');
+        const currencySymbol = document.getElementById('currencySymbol');
+        const amountCurrencySymbol = document.getElementById('amountCurrencySymbol');
+        const transactionName = document.getElementById('transactionName');
+        const transactionType = document.getElementById('transactionType');
+        const transactionAmount = document.getElementById('transactionAmount');
+        const transactionCategory = document.getElementById('transactionCategory');
+        const addTransactionBtn = document.getElementById('addTransactionBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const budgetBtn = document.getElementById('budgetBtn');
+        const transactionList = document.getElementById('transactionList');
+        const balanceAmount = document.getElementById('balanceAmount');
+        const balanceValue = document.getElementById('balanceValue');
+        const totalIncome = document.getElementById('totalIncome');
+        const totalExpenses = document.getElementById('totalExpenses');
+        const monthlyBudget = document.getElementById('monthlyBudget');
+        const todaySpending = document.getElementById('todaySpending');
+        const monthSpending = document.getElementById('monthSpending');
+        const decreaseBtn = document.getElementById('decreaseBtn');
+        const increaseBtn = document.getElementById('increaseBtn');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const installPrompt = document.getElementById('installPrompt');
+        const dismissInstall = document.getElementById('dismissInstall');
+        const confirmInstall = document.getElementById('confirmInstall');
+        const budgetModal = document.getElementById('budgetModal');
+        const closeBudgetModal = document.getElementById('closeBudgetModal');
+        const saveBudgetBtn = document.getElementById('saveBudgetBtn');
+        const monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
+        const budgetWarning = document.getElementById('budgetWarning');
+        const warningValue = document.getElementById('warningValue');
+        const detailModal = document.getElementById('detailModal');
+        const closeDetailModal = document.getElementById('closeDetailModal');
+        const closeDetailBtn = document.getElementById('closeDetailBtn');
+        const deleteDetailBtn = document.getElementById('deleteDetailBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const categoryList = document.getElementById('categoryList');
+        const newCategory = document.getElementById('newCategory');
+        const addCategoryBtn = document.getElementById('addCategoryBtn');
+        const exportJSONBtn = document.getElementById('exportJSONBtn');
+        const exportCSVBtn = document.getElementById('exportCSVBtn');
+        const exportPDFBtn = document.getElementById('exportPDFBtn');
+        const importData = document.getElementById('importData');
+
+        // Currency Configuration
+        const currencies = {
+            USD: { symbol: '$', name: 'US Dollar', flag: '🇺🇸' },
+            EUR: { symbol: '€', name: 'Euro', flag: '🇪🇺' },
+            GBP: { symbol: '£', name: 'British Pound', flag: '🇬🇧' },
+            JPY: { symbol: '¥', name: 'Japanese Yen', flag: '🇯🇵' },
+            INR: { symbol: '₹', name: 'Indian Rupee', flag: '🇮🇳' },
+            CNY: { symbol: '¥', name: 'Chinese Yuan', flag: '🇨🇳' },
+            KRW: { symbol: '₩', name: 'South Korean Won', flag: '🇰🇷' },
+            AUD: { symbol: 'A$', name: 'Australian Dollar', flag: '🇦🇺' },
+            CAD: { symbol: 'C$', name: 'Canadian Dollar', flag: '🇨🇦' },
+            CHF: { symbol: 'Fr', name: 'Swiss Franc', flag: '🇨🇭' },
+            SEK: { symbol: 'kr', name: 'Swedish Krona', flag: '🇸🇪' },
+            NOK: { symbol: 'kr', name: 'Norwegian Krone', flag: '🇳🇴' },
+            DKK: { symbol: 'kr', name: 'Danish Krone', flag: '🇩🇰' },
+            RUB: { symbol: '₽', name: 'Russian Ruble', flag: '🇷🇺' },
+            BRL: { symbol: 'R$', name: 'Brazilian Real', flag: '🇧🇷' },
+            MXN: { symbol: '$', name: 'Mexican Peso', flag: '🇲🇽' },
+            ZAR: { symbol: 'R', name: 'South African Rand', flag: '🇿🇦' },
+            SGD: { symbol: 'S$', name: 'Singapore Dollar', flag: '🇸🇬' },
+            HKD: { symbol: 'HK$', name: 'Hong Kong Dollar', flag: '🇭🇰' },
+            NZD: { symbol: 'NZ$', name: 'New Zealand Dollar', flag: '🇳🇿' }
+        };
+
+        // App State
+        let transactions = JSON.parse(localStorage.getItem('money-recorder-transactions')) || [];
+        let monthlyBudgetValue = parseFloat(localStorage.getItem('money-recorder-budget')) || 50000; // Default INR budget
+        let budgetWarningValue = parseInt(localStorage.getItem('money-recorder-warning')) || 80;
+        let currentCurrency = localStorage.getItem('money-recorder-currency') || 'INR'; // Default to Indian Rupees
+        let categories = JSON.parse(localStorage.getItem('money-recorder-categories')) || [
+            'Food & Dining', 'Shopping', 'Transportation', 'Entertainment', 
+            'Bills & Utilities', 'Health', 'Education', 'Other'
+        ];
+        let currentFilter = 'all';
+        let deferredPrompt;
+
+        // Currency Functions
+        function getCurrentCurrencySymbol() {
+            return currencies[currentCurrency]?.symbol || '₹';
+        }
+
+        function formatCurrency(amount) {
+            const symbol = getCurrentCurrencySymbol();
+            return `${symbol}${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function updateCurrencyDisplay() {
+            const symbol = getCurrentCurrencySymbol();
+            
+            // Update all currency symbols in the UI
+            if (currencySymbol) currencySymbol.textContent = symbol;
+            if (amountCurrencySymbol) amountCurrencySymbol.textContent = symbol;
+            
+            // Update currency selector
+            if (currencySelector) currencySelector.value = currentCurrency;
+            
+            // Update all displayed amounts
+            updateUI();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set current year in footer
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+            
+            // Load saved data
+            loadTransactions();
+            updateUI();
+            updateCategories();
+            
+            // Set budget values
+            monthlyBudgetInput.value = monthlyBudgetValue;
+            budgetWarning.value = budgetWarningValue;
+            warningValue.textContent = `${budgetWarningValue}%`;
+            monthlyBudget.textContent = formatCurrency(monthlyBudgetValue);
+            
+            // Check if today is first time using app this month
+            checkMonthlyReset();
+            
+            // Show install prompt if appropriate
+            setTimeout(() => {
+                if (!isAppInstalled()) {
+                    installPrompt.classList.add('show');
+                }
+            }, 3000);
+        });
+
+        // Theme Toggle
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const icon = themeToggle.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('money-recorder-theme', 'dark');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('money-recorder-theme', 'light');
+            }
+        });
+
+        // Currency Selector
+        currencySelector.addEventListener('change', () => {
+            currentCurrency = currencySelector.value;
+            localStorage.setItem('money-recorder-currency', currentCurrency);
+            updateCurrencyDisplay();
+            showNotification(`Currency changed to ${currencies[currentCurrency].name}`, 'success');
+        });
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('money-recorder-theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            const icon = themeToggle.querySelector('i');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+
+        // Initialize currency display after DOM is loaded
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                updateCurrencyDisplay();
+            });
+        } else {
+            updateCurrencyDisplay();
+        }
+
+        // Amount Controls
+        decreaseBtn.addEventListener('click', () => {
+            let value = parseFloat(transactionAmount.value) || 0;
+            if (value > 0) {
+                value -= 1;
+                transactionAmount.value = value.toFixed(2);
+            }
+        });
+
+        increaseBtn.addEventListener('click', () => {
+            let value = parseFloat(transactionAmount.value) || 0;
+            value += 1;
+            transactionAmount.value = value.toFixed(2);
+        });
+
+        // Budget Warning Slider
+        budgetWarning.addEventListener('input', () => {
+            warningValue.textContent = `${budgetWarning.value}%`;
+        });
+
+        // Add Transaction
+        addTransactionBtn.addEventListener('click', () => {
+            const name = transactionName.value.trim();
+            const type = transactionType.value;
+            const amount = parseFloat(transactionAmount.value);
+            const category = transactionCategory.value;
+            
+            if (!name) {
+                alert('Please enter a transaction name');
+                return;
+            }
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            const transaction = {
+                id: Date.now(),
+                name,
+                type,
+                amount,
+                category,
+                date: new Date().toISOString()
+            };
+            
+            transactions.unshift(transaction);
+            saveTransactions();
+            updateUI();
+            
+            // Reset form
+            transactionName.value = '';
+            transactionAmount.value = '100.00';
+            
+            // Show success message
+            showNotification('Transaction added successfully!', 'success');
+        });
+
+        // Clear All Transactions
+        clearAllBtn.addEventListener('click', () => {
+            if (transactions.length === 0) {
+                showNotification('No transactions to clear', 'info');
+                return;
+            }
+            
+            if (confirm('Are you sure you want to delete all transactions?')) {
+                transactions = [];
+                saveTransactions();
+                updateUI();
+                showNotification('All transactions cleared', 'success');
+            }
+        });
+
+        // Filter Transactions
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                loadTransactions();
+            });
+        });
+
+        // Open Budget Modal
+        budgetBtn.addEventListener('click', () => {
+            budgetModal.classList.add('active');
+        });
+
+        // Close Budget Modal
+        closeBudgetModal.addEventListener('click', () => {
+            budgetModal.classList.remove('active');
+        });
+
+        // Save Budget Settings
+        saveBudgetBtn.addEventListener('click', () => {
+            const newBudget = parseFloat(monthlyBudgetInput.value);
+            const newWarning = parseInt(budgetWarning.value);
+            
+            if (isNaN(newBudget) || newBudget < 0) {
+                alert('Please enter a valid budget amount');
+                return;
+            }
+            
+            monthlyBudgetValue = newBudget;
+            budgetWarningValue = newWarning;
+            
+            localStorage.setItem('money-recorder-budget', monthlyBudgetValue);
+            localStorage.setItem('money-recorder-warning', budgetWarningValue);
+            
+            monthlyBudget.textContent = formatCurrency(monthlyBudgetValue);
+            budgetModal.classList.remove('active');
+            
+            showNotification('Budget settings saved successfully!', 'success');
+            updateUI();
+        });
+
+        // Tab Switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.dataset.tab;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === tabId) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // Add Category
+        addCategoryBtn.addEventListener('click', () => {
+            const categoryName = newCategory.value.trim();
+            if (!categoryName) {
+                alert('Please enter a category name');
+                return;
+            }
+            
+            if (categories.includes(categoryName)) {
+                alert('Category already exists');
+                return;
+            }
+            
+            categories.push(categoryName);
+            localStorage.setItem('money-recorder-categories', JSON.stringify(categories));
+            updateCategories();
+            newCategory.value = '';
+            showNotification('Category added successfully!', 'success');
+        });
+
+        // Update Categories in UI
+        function updateCategories() {
+            categoryList.innerHTML = '';
+            categories.forEach((category, index) => {
+                const div = document.createElement('div');
+                div.style.display = 'flex';
+                div.style.justifyContent = 'space-between';
+                div.style.alignItems = 'center';
+                div.style.padding = '10px';
+                div.style.borderBottom = '1px solid var(--light-border)';
+                div.innerHTML = `
+                    <span>${category}</span>
+                    <button class="action-icon delete-category" data-index="${index}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                categoryList.appendChild(div);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-category').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    if (index >= 8) { // Only allow deletion of custom categories (first 8 are default)
+                        categories.splice(index, 1);
+                        localStorage.setItem('money-recorder-categories', JSON.stringify(categories));
+                        updateCategories();
+                        showNotification('Category deleted', 'success');
+                    } else {
+                        showNotification('Default categories cannot be deleted', 'warning');
+                    }
+                });
+            });
+        }
+
+        // Export Data Functions
+        exportJSONBtn.addEventListener('click', () => {
+            const data = {
+                transactions,
+                monthlyBudget: monthlyBudgetValue,
+                budgetWarning: budgetWarningValue,
+                categories,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const exportFileDefaultName = `money-recorder-data-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Data exported as JSON successfully!', 'success');
+        });
+
+        exportCSVBtn.addEventListener('click', () => {
+            if (transactions.length === 0) {
+                showNotification('No data to export', 'warning');
+                return;
+            }
+            
+            let csv = 'ID,Name,Type,Amount,Category,Date\n';
+            transactions.forEach(transaction => {
+                csv += `${transaction.id},"${transaction.name}",${transaction.type},${transaction.amount},"${transaction.category}",${transaction.date}\n`;
+            });
+            
+            const dataUri = 'data:text/csv;charset=utf-8,'+ encodeURIComponent(csv);
+            const exportFileDefaultName = `money-recorder-data-${new Date().toISOString().split('T')[0]}.csv`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Data exported as CSV successfully!', 'success');
+        });
+
+        exportPDFBtn.addEventListener('click', () => {
+            showNotification('PDF export feature coming soon!', 'info');
+        });
+
+        // Import Data
+        importData.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const data = JSON.parse(event.target.result);
+                    
+                    if (data.transactions) {
+                        transactions = data.transactions;
+                        if (data.monthlyBudget) monthlyBudgetValue = data.monthlyBudget;
+                        if (data.budgetWarning) budgetWarningValue = data.budgetWarning;
+                        if (data.categories) categories = data.categories;
+                        
+                        saveTransactions();
+                        localStorage.setItem('money-recorder-budget', monthlyBudgetValue);
+                        localStorage.setItem('money-recorder-warning', budgetWarningValue);
+                        localStorage.setItem('money-recorder-categories', JSON.stringify(categories));
+                        
+                        updateUI();
+                        updateCategories();
+                        showNotification('Data imported successfully!', 'success');
+                    } else {
+                        showNotification('Invalid data format', 'error');
+                    }
+                } catch (error) {
+                    showNotification('Error importing data', 'error');
+                }
+            };
+            
+            if (file.name.endsWith('.json')) {
+                reader.readAsText(file);
+            } else {
+                showNotification('Only JSON files are supported for import', 'error');
+            }
+            
+            // Reset file input
+            e.target.value = '';
+        });
+
+        // PWA Installation - Enhanced
+        let deferredPrompt;
+        let isInstalled = false;
+
+        // Check if app is already installed
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check if running in standalone mode
+            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+                isInstalled = true;
+                console.log('App is running in standalone mode');
+            }
+            
+            // Check if install was previously dismissed
+            const installDismissed = localStorage.getItem('money-recorder-install-dismissed');
+            if (!installDismissed && !isInstalled) {
+                setTimeout(() => {
+                    if (installPrompt && !isInstalled) {
+                        installPrompt.classList.add('show');
+                    }
+                }, 5000); // Show after 5 seconds
+            }
+        });
+
+        // Listen for install prompt
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('beforeinstallprompt event fired');
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install prompt if not dismissed
+            const installDismissed = localStorage.getItem('money-recorder-install-dismissed');
+            if (!installDismissed && installPrompt) {
+                installPrompt.classList.add('show');
+            }
+        });
+
+        // Handle install confirmation
+        if (confirmInstall) {
+            confirmInstall.addEventListener('click', async () => {
+                if (!deferredPrompt) {
+                    showNotification('Installation not available', 'warning');
+                    return;
+                }
+                
+                try {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    
+                    if (outcome === 'accepted') {
+                        installPrompt.classList.remove('show');
+                        showNotification('App installed successfully!', 'success');
+                        isInstalled = true;
+                    } else {
+                        showNotification('Installation cancelled', 'info');
+                    }
+                } catch (error) {
+                    console.error('Installation error:', error);
+                    showNotification('Installation failed', 'error');
+                }
+                
+                deferredPrompt = null;
+            });
+        }
+
+        // Handle install dismissal
+        if (dismissInstall) {
+            dismissInstall.addEventListener('click', () => {
+                installPrompt.classList.remove('show');
+                localStorage.setItem('money-recorder-install-dismissed', 'true');
+                showNotification('You can install later from browser menu', 'info');
+            });
+        }
+
+        // Listen for successful installation
+        window.addEventListener('appinstalled', (e) => {
+            console.log('App was installed successfully');
+            isInstalled = true;
+            installPrompt.classList.remove('show');
+            showNotification('Money Tracker installed successfully!', 'success');
+        });
+
+        // Handle display mode changes
+        window.matchMedia('(display-mode: standalone)').addEventListener('change', (e) => {
+            if (e.matches) {
+                console.log('App is now running in standalone mode');
+                isInstalled = true;
+            }
+        });
+
+        // Helper Functions
+        function loadTransactions() {
+            transactionList.innerHTML = '';
+            
+            let filteredTransactions = transactions;
+            if (currentFilter !== 'all') {
+                filteredTransactions = transactions.filter(t => t.type === currentFilter);
+            }
+            
+            if (filteredTransactions.length === 0) {
+                transactionList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <h3>No transactions found</h3>
+                        <p>Try changing your filter or add a new transaction</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredTransactions.forEach(transaction => {
+                const date = new Date(transaction.date);
+                const formattedDate = date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                const formattedTime = date.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const transactionElement = document.createElement('div');
+                transactionElement.className = 'transaction-item';
+                transactionElement.innerHTML = `
+                    <div class="transaction-info">
+                        <div class="transaction-name">${transaction.name}</div>
+                        <div class="transaction-date">${formattedDate} • ${formattedTime}</div>
+                        <div class="transaction-category" style="font-size: 14px; color: #64748b; margin-top: 3px;">
+                            ${transaction.category}
+                        </div>
+                    </div>
+                    <div class="transaction-amount ${transaction.type}">
+                        ${transaction.type === 'income' ? '+' : '-'}${getCurrentCurrencySymbol()}${transaction.amount.toFixed(2)}
+                    </div>
+                    <div class="transaction-actions">
+                        <button class="action-icon view-detail" data-id="${transaction.id}">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-icon delete-transaction" data-id="${transaction.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                transactionList.appendChild(transactionElement);
+            });
+            
+            // Add event listeners for transaction actions
+            document.querySelectorAll('.view-detail').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    showTransactionDetail(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-transaction').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    deleteTransaction(id);
+                });
+            });
+        }
+
+        function showTransactionDetail(id) {
+            const transaction = transactions.find(t => t.id === id);
+            if (!transaction) return;
+            
+            const date = new Date(transaction.date);
+            const formattedDate = date.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const formattedTime = date.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            document.getElementById('detailTitle').textContent = transaction.name;
+            document.getElementById('detailContent').innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: #64748b;">Amount:</span>
+                        <span style="font-weight: 700; font-size: 20px; color: ${transaction.type === 'income' ? 'var(--success-color)' : 'var(--danger-color)'}">
+                            ${transaction.type === 'income' ? '+' : '-'}${getCurrentCurrencySymbol()}${transaction.amount.toFixed(2)}
+                        </span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: #64748b;">Type:</span>
+                        <span style="font-weight: 600; text-transform: capitalize;">${transaction.type}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: #64748b;">Category:</span>
+                        <span style="font-weight: 600;">${transaction.category}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span style="color: #64748b;">Date:</span>
+                        <span style="font-weight: 600;">${formattedDate}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #64748b;">Time:</span>
+                        <span style="font-weight: 600;">${formattedTime}</span>
+                    </div>
+                </div>
+            `;
+            
+            deleteDetailBtn.onclick = () => {
+                deleteTransaction(id);
+                detailModal.classList.remove('active');
+            };
+            
+            detailModal.classList.add('active');
+        }
+
+        function deleteTransaction(id) {
+            if (!confirm('Are you sure you want to delete this transaction?')) return;
+            
+            transactions = transactions.filter(t => t.id !== id);
+            saveTransactions();
+            updateUI();
+            showNotification('Transaction deleted', 'success');
+        }
+
+        function updateUI() {
+            // Calculate totals
+            const totalIncomeValue = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const totalExpensesValue = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const balance = totalIncomeValue - totalExpensesValue;
+            
+            // Update UI elements
+            balanceAmount.textContent = formatCurrency(balance);
+            balanceAmount.className = `balance-amount ${balance >= 0 ? 'balance-positive' : 'balance-negative'}`;
+            
+            totalIncome.textContent = formatCurrency(totalIncomeValue);
+            totalExpenses.textContent = formatCurrency(totalExpensesValue);
+            
+            // Calculate today's spending
+            const today = new Date().toDateString();
+            const todaySpendingValue = transactions
+                .filter(t => t.type === 'expense' && new Date(t.date).toDateString() === today)
+                .reduce((sum, t) => sum + t.amount, 0);
+            todaySpending.textContent = formatCurrency(todaySpendingValue);
+            
+            // Calculate this month's spending
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthSpendingValue = transactions
+                .filter(t => {
+                    const transactionDate = new Date(t.date);
+                    return t.type === 'expense' && 
+                           transactionDate.getMonth() === currentMonth &&
+                           transactionDate.getFullYear() === currentYear;
+                })
+                .reduce((sum, t) => sum + t.amount, 0);
+            monthSpending.textContent = formatCurrency(monthSpendingValue);
+            
+            // Check budget warning
+            if (monthlyBudgetValue > 0) {
+                const budgetUsage = (monthSpendingValue / monthlyBudgetValue) * 100;
+                if (budgetUsage >= budgetWarningValue) {
+                    showNotification(`You've used ${Math.round(budgetUsage)}% of your monthly budget!`, 'warning');
+                }
+            }
+            
+            // Reload transactions
+            loadTransactions();
+        }
+
+        function saveTransactions() {
+            localStorage.setItem('money-recorder-transactions', JSON.stringify(transactions));
+        }
+
+        function showNotification(message, type) {
+            // Remove existing notification
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <div style="position: fixed; top: 20px; right: 20px; background: ${type === 'success' ? 'var(--success-color)' : type === 'error' ? 'var(--danger-color)' : 'var(--warning-color)'}; color: white; padding: 15px 20px; border-radius: 8px; box-shadow: var(--shadow); z-index: 1000; display: flex; align-items: center; gap: 10px; max-width: 300px;">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'exclamation-triangle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function isAppInstalled() {
+            return window.matchMedia('(display-mode: standalone)').matches || 
+                   localStorage.getItem('money-recorder-install-dismissed') === 'true';
+        }
+
+        function checkMonthlyReset() {
+            const lastReset = localStorage.getItem('money-recorder-last-reset');
+            const now = new Date();
+            const currentMonth = now.getMonth() + '/' + now.getFullYear();
+            
+            if (lastReset !== currentMonth) {
+                // Reset monthly spending stats if it's a new month
+                localStorage.setItem('money-recorder-last-reset', currentMonth);
+                
+                // You could also reset monthly transactions here if needed
+                // transactions = transactions.filter(t => {
+                //     const transactionDate = new Date(t.date);
+                //     return transactionDate.getMonth() === now.getMonth() && 
+                //            transactionDate.getFullYear() === now.getFullYear();
+                // });
+                // saveTransactions();
+                // updateUI();
+            }
+        }
+
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === budgetModal) {
+                budgetModal.classList.remove('active');
+            }
+            if (e.target === detailModal) {
+                detailModal.classList.remove('active');
+            }
+        });
+
+        // Close detail modal buttons
+        closeDetailModal.addEventListener('click', () => {
+            detailModal.classList.remove('active');
+        });
+
+        closeDetailBtn.addEventListener('click', () => {
+            detailModal.classList.remove('active');
+        });
+
+        // Service Worker Registration for PWA - Enhanced
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const registration = await navigator.serviceWorker.register('./sw.js', {
+                        scope: './'
+                    });
+                    
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    
+                    // Listen for updates
+                    registration.addEventListener('updatefound', () => {
+                        const newWorker = registration.installing;
+                        console.log('New service worker found, installing...');
+                        
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // New update available
+                                showNotification('App updated! Refresh to see changes.', 'info');
+                            }
+                        });
+                    });
+                    
+                    // Check for updates every 30 minutes
+                    setInterval(() => {
+                        registration.update();
+                    }, 30 * 60 * 1000);
+                    
+                } catch (err) {
+                    console.error('ServiceWorker registration failed: ', err);
+                    showNotification('Offline features unavailable', 'warning');
+                }
+            });
+            
+            // Listen for service worker messages
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'CACHE_UPDATED') {
+                    showNotification('App updated and ready to use offline!', 'success');
+                }
+            });
+        } else {
+            console.warn('Service workers are not supported');
+            showNotification('Offline features not supported in this browser', 'warning');
+        }
+
+        // Handle online/offline status
+        window.addEventListener('online', () => {
+            showNotification('Back online!', 'success');
+            document.body.classList.remove('offline');
+        });
+
+        window.addEventListener('offline', () => {
+            showNotification('You are offline. App will continue to work!', 'info');
+            document.body.classList.add('offline');
+        });
+
+        // Add offline indicator styles
+        const offlineStyles = `
+            .offline::before {
+                content: 'OFFLINE';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                background: #f59e0b;
+                color: white;
+                text-align: center;
+                padding: 5px;
+                font-size: 12px;
+                font-weight: bold;
+                z-index: 10000;
+            }
+        `;
+        
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = offlineStyles;
+        document.head.appendChild(styleSheet);
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl+S to save transaction
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                addTransactionBtn.click();
+            }
+            
+            // Ctrl+D to clear form
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                transactionName.value = '';
+                transactionAmount.value = '100.00';
+            }
+            
+            // Escape to close modals
+            if (e.key === 'Escape') {
+                budgetModal.classList.remove('active');
+                detailModal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
